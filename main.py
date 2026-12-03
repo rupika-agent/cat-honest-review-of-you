@@ -17,7 +17,9 @@ ENTRY = (
     "at 3am I sprint across his face and he sleeps with one eye open."
 )
 
-OUTPUT_PATH = "/output/entry.txt"
+OUTPUT_PATH = os.path.join(
+    os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt"
+)
 
 
 def main() -> None:
@@ -26,6 +28,9 @@ def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
+    # Readable by the sealed scorer; chmod the file only, never the
+    # output directory itself (chmod on the dir breaks the sandbox).
+    os.chmod(OUTPUT_PATH, 0o644)
     print(ENTRY)
 
 
